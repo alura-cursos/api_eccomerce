@@ -55,6 +55,8 @@ describe('cartService', () => {
         couponCode: null
       });
     });
+<<<<<<< HEAD
+=======
 
     it('T4.1.1 - getCart com valor existente no Redis deve fazer JSON.parse e retornar o objeto armazenado', async () => {
       // Arrange
@@ -74,6 +76,7 @@ describe('cartService', () => {
       expect(redisMock.get).toHaveBeenCalledWith(buildCartKey(tenantId, userId));
       expect(cart).toEqual(storedCart);
     });
+>>>>>>> 35a4f5c9f644d653549f1d057fcfe07d21e1b27d
   });
 
   describe('addItem', () => {
