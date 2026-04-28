@@ -1,8 +1,15 @@
 const orderRepository = require('./orderRepository');
 const cartService = require('../cart/cartService');
 const productRepository = require('../products/productRepository');
+<<<<<<< HEAD
+const couponService = require('../coupons/couponService');
 const AppError = require('../../utils/AppError');
 const logger = require('../../config/logger');
+const redisClient = require('../../config/redis');
+=======
+const AppError = require('../../utils/AppError');
+const logger = require('../../config/logger');
+>>>>>>> 35a4f5c9f644d653549f1d057fcfe07d21e1b27d
 
 const orderService = {
     listOrders: async (userId) => {
@@ -17,7 +24,11 @@ const orderService = {
         }
 
         // 2. Recalcular Preços e Validar (Snapshot)
+<<<<<<< HEAD
+        let subtotal = 0;
+=======
         let totalValue = 0;
+>>>>>>> 35a4f5c9f644d653549f1d057fcfe07d21e1b27d
         const validItems = [];
 
         for (const item of cart.items) {
@@ -37,6 +48,50 @@ const orderService = {
                 quantity: item.quantity,
                 price: Number(product.price)
             });
+<<<<<<< HEAD
+            subtotal += Number(product.price) * item.quantity;
+        }
+
+        // 3. Processar Desconto (Cupom)
+        let discount = 0;
+        let couponId = null;
+
+        if (cart.couponCode) {
+            try {
+                const { coupon, discountValue } = await couponService.validateCoupon(cart.couponCode, subtotal);
+                discount = discountValue;
+                couponId = coupon.id;
+            } catch (error) {
+                // Cupom expirou ou regras mudaram no checkout
+                throw new AppError(`Erro no cupom: ${error.message}`, 400, 'INVALID_PAYLOAD');
+            }
+        }
+
+        let totalValue = subtotal - discount;
+        if (totalValue < 0) totalValue = 0;
+
+        // 4. Executar Transação no Banco
+        let order;
+        try {
+            order = await orderRepository.createOrderTransaction(
+                userId,
+                validItems,
+                totalValue,
+                subtotal,
+                discount,
+                couponId
+            );
+        } catch (error) {
+            logger.error(`Checkout falhou: ${error.message}`);
+            // Melhorar mensagem de erro pro user
+            throw new AppError(error.message || 'Erro ao processar pedido', 500, 'INTERNAL_SERVER_ERROR');
+        }
+
+        // 5. Limpar Carrinho
+        await redisClient.del(`cart:default:${userId}`);
+
+        // 6. Emitir Evento
+=======
             totalValue += Number(product.price) * item.quantity;
         }
 
@@ -58,6 +113,7 @@ const orderService = {
         await redisClient.del(`cart:default:${userId}`);
 
         // 5. Emitir Evento (Simulado)
+>>>>>>> 35a4f5c9f644d653549f1d057fcfe07d21e1b27d
         logger.info(`Evento Emitido: order.created { orderId: ${order.id} }`);
 
         return order;
